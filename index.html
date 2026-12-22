@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Уборка Даши 🌸</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #ffd6e8 0%, #d6e4ff 50%, #e8d6ff 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #4a3a5c;
+    overflow-x: hidden;
+    position: relative;
+    user-select: none;
+  }
+
+  .floater {
+    position: fixed;
+    pointer-events: none;
+    opacity: 0.5;
+    animation: floatUp linear infinite;
+    z-index: 0;
+    font-size: 20px;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 550px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    text-align: center;
+    background: linear-gradient(90deg, #ff6fa8, #a78bfa, #7dd3fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+    font-size: 2.3em;
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
+  h1:hover { transform: scale(1.05) rotate(-2deg); }
+  .subtitle {
+    text-align: center;
+    color: #8a6fa8;
+    margin-bottom: 25px;
+    font-style: italic;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(10px);
+    border-radius: 25px;
+    padding: 20px;
+    box-shadow: 0 8px 25px rgba(167, 139, 250, 0.2);
+    margin-bottom: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+  }
+
+  .progress-bar {
+    height: 28px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+    cursor: pointer;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff9ec7, #c4a7ff, #9ed8ff);
+    transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+    animation: shimmer 2s infinite;
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  .progress-text {
+    text-align: center;
+    margin-top: 10px;
+    font-weight: bold;
+    color: #a78bfa;
+    font-size: 1.05em;
+  }
+
+  .task {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, rgba(255, 224, 236, 0.6), rgba(214, 228, 255, 0.6));
+    border-radius: 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .task:hover {
+    border-color: #c4a7ff;
+    transform: translateX(5px);
+    box-shadow: 0 4px 15px rgba(196, 167, 255, 0.3);
+  }
+  .task.done {
+    background: linear-gradient(135deg, rgba(200, 255, 220, 0.6), rgba(220, 240, 255, 0.6));
+    text-decoration: line-through;
+    color: #888;
+  }
+  .checkbox {
+    width: 30px;
+    height: 30px;
+    border: 3px solid #c4a7ff;
+    border-radius: 10px;
+    margin-right: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #fff;
+    font-size: 18px;
+    color: #fff;
+    transition: all 0.3s;
+  }
+  .task.done .checkbox {
+    background: linear-gradient(135deg, #ff9ec7, #a78bfa);
+    border-color: transparent;
+  }
+  .task-text { font-size: 1.1em; }
+
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 20px;
+    z-index: 999;
+    animation: sparkleFly 1s ease-out forwards;
+  }
+  @keyframes sparkleFly {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+  }
+
+  .cat-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: linear-gradient(135deg, #fff5f9, #f0f4ff, #f5f0ff);
+    border-radius: 30px;
+    padding: 30px;
+    box-shadow: 0 15px 50px rgba(167, 139, 250, 0.4);
+    z-index: 1000;
+    text-align: center;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    min-width: 320px;
+    border: 3px solid rgba(255, 255, 255, 0.8);
+  }
+  .cat-popup.show { transform: translate(-50%, -50%) scale(1); }
+  .cat-svg { width: 160px; height: 160px; margin: 0 auto; display: block; }
+  .cat-message {
+    margin-top: 15px;
+    font-size: 1.2em;
+    background: linear-gradient(90deg, #ff6fa8, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: bold;
+  }
+  .close-btn {
+    margin-top: 15px;
+    padding: 10px 28px;
+    background: linear-gradient(90deg, #ff9ec7, #a78bfa);
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(167, 139, 250, 0.4);
+    transition: transform 0.2s;
+  }
+  .close-btn:hover { transform: scale(1.05); }
+
+  @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+  @keyframes wiggle { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+  @keyframes tail { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
+  @keyframes paw { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes glow { 0%, 100% { filter: drop-shadow(0 0 5px #ff9ec7); } 50% { filter: drop-shadow(0 0 15px #a78bfa); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .cat-bounce { animation: bounce 1s infinite; }
+  .cat-wiggle { animation: wiggle 0.6s infinite; }
+  .cat-tail { transform-origin: bottom; animation: tail 0.8s infinite; }
+  .cat-paw { animation: paw 0.5s infinite; }
+  .cat-spin { animation: spin 2s linear infinite; transform-origin: center; }
+  .cat-glow { animation: glow 1.5s infinite; }
+  .cat-float { animation: float 2s ease-in-out infinite; }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(167, 139, 250, 0.3);
+    backdrop-filter: blur(5px);
+    z-index: 999;
+    display: none;
+  }
+  .overlay.show { display: block; }
+
+  .confetti {
+    position: fixed;
+    top: -20px;
+    z-index: 1001;
+    animation: fall 3.5s linear forwards;
+    font-size: 20px;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); }
+  }
+
+  .hint {
+    text-align: center;
+    color: #c4a7ff;
+    font-size: 0.85em;
+    margin-top: 10px;
+    opacity: 0.6;
+    font-style: italic;
+  }
+
+  .secret-friend {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    font-size: 40px;
+    cursor: pointer;
+    z-index: 500;
+    transition: transform 0.3s;
+    filter: drop-shadow(0 2px 5px rgba(167, 139, 250, 0.4));
+  }
+  .secret-friend:hover { transform: scale(1.2) rotate(10deg); }
+
+  .whisper {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 10px 15px;
+    border-radius: 15px 15px 0 15px;
+    max-width: 200px;
+    font-size: 0.9em;
+    color: #8a6fa8;
+    box-shadow: 0 4px 15px rgba(167, 139, 250, 0.2);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.4s;
+    z-index: 501;
+    pointer-events: none;
+  }
+  .whisper.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1 id="title">✨ Уборка Даши ✨</h1>
+  <p class="subtitle">Ты умничка! Каждый пункт — это котик 🐱💕</p>
+
+  <div class="card">
+    <div class="progress-bar" id="progressBar"><div class="progress-fill" id="fill"></div></div>
+    <div class="progress-text" id="progressText">0 / 6 сделано</div>
+  </div>
+
+  <div class="card">
+    <div class="task" data-id="0"><div class="checkbox"></div><div class="task-text">🪑 Убрать стол</div></div>
+    <div class="task" data-id="1"><div class="checkbox"></div><div class="task-text">🪟 Убрать подоконник</div></div>
+    <div class="task" data-id="2"><div class="checkbox"></div><div class="task-text">🗄️ Убрать шкаф №1</div></div>
+    <div class="task" data-id="3"><div class="checkbox"></div><div class="task-text">🗄️ Убрать шкаф №2</div></div>
+    <div class="task" data-id="4"><div class="checkbox"></div><div class="task-text">🛋️ Убрать тумбочку</div></div>
+    <div class="task" data-id="5"><div class="checkbox"></div><div class="task-text">🛏️ Тумбочку у кровати</div></div>
+    <p class="hint">🤫 тут есть кое-что... если присмотреться</p>
+  </div>
+</div>
+
+<div class="secret-friend" id="secretFriend">🐱</div>
+<div class="whisper" id="whisper"></div>
+
+<div class="overlay" id="overlay"></div>
+<div class="cat-popup" id="popup">
+  <div id="catContainer"></div>
+  <div class="cat-message" id="catMsg"></div>
+  <button class="close-btn" onclick="closePopup()">Спасибо, котик! 💕</button>
+</div>
+
+<script>
+  const floaters = ['💖', '✨', '🌸', '💫', '🦋', '💜', '🌷', '🎀'];
+  function spawnFloater() {
+    const f = document.createElement('div');
+    f.className = 'floater';
+    f.textContent = floaters[Math.floor(Math.random() * floaters.length)];
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.animationDuration = (8 + Math.random() * 8) + 's';
+    f.style.fontSize = (15 + Math.random() * 20) + 'px';
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 16000);
+  }
+  setInterval(spawnFloater, 900);
+  for (let i = 0; i < 8; i++) setTimeout(spawnFloater, i * 200);
+
+  function sparkles(x, y) {
+    const emojis = ['✨', '💖', '🌸', '💫', '💜', '🌷'];
+    for (let i = 0; i < 12; i++) {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      s.style.left = x + 'px';
+      s.style.top = y + 'px';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 60 + Math.random() * 80;
+      s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 1000);
+    }
+  }
+
+  const tasks = document.querySelectorAll('.task');
+  const fill = document.getElementById('fill');
+  const progressText = document.getElementById('progressText');
+  const popup = document.getElementById('popup');
+  const overlay = document.getElementById('overlay');
+  const catContainer = document.getElementById('catContainer');
+  const catMsg = document.getElementById('catMsg');
+  const total = tasks.length;
+
+  const scenes = [
+    {
+      svg: `<svg class="cat-svg cat-bounce" viewBox="0 0 100 100">
+        <ellipse cx="50" cy="70" rx="25" ry="20" fill="#ffc9de"/>
+        <circle cx="50" cy="40" r="22" fill="#ffc9de"/>
+        <polygon points="32,25 35,10 42,22" fill="#ffc9de"/>
+        <polygon points="68,25 65,10 58,22" fill="#ffc9de"/>
+        <circle cx="42" cy="38" r="3" fill="#4a3a5c"/>
+        <circle cx="58" cy="38" r="3" fill="#4a3a5c"/>
+        <path d="M 45 48 Q 50 52 55 48" stroke="#ff6fa8" fill="none" stroke-width="2"/>
+        <path class="cat-tail" d="M 75 70 Q 90 60 85 45" stroke="#ffc9de" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <circle cx="38" cy="45" r="3" fill="#ff9ec7" opacity="0.6"/>
+        <circle cx="62" cy="45" r="3" fill="#ff9ec7" opacity="0.6"/>
+      </svg>`,
+      msg: "Муррр! Ты умничка! 💖"
+    },
+    {
+      svg: `<svg class="cat-svg cat-wiggle" viewBox="0 0 100 100">
+        <ellipse cx="50" cy="70" rx="25" ry="20" fill="#d6c4ff"/>
+        <circle cx="50" cy="40" r="22" fill="#d6c4ff"/>
+        <polygon points="32,25 35,10 42,22" fill="#d6c4ff"/>
+        <polygon points="68,25 65,10 58,22" fill="#d6c4ff"/>
+        <path d="M 38 38 L 44 38 M 56 38 L 62 38" stroke="#4a3a5c" stroke-width="2.5"/>
+        <path d="M 45 48 Q 50 54 55 48" stroke="#a78bfa" fill="none" stroke-width="2"/>
+        <circle cx="30" cy="80" r="6" fill="#ff9ec7"/>
+        <circle cx="70" cy="85" r="5" fill="#9ed8ff"/>
+        <circle cx="50" cy="90" r="4" fill="#c4a7ff"/>
+      </svg>`,
+      msg: "Котик танцует для тебя! 💃✨"
+    },
+    {
+      svg: `<svg class="cat-svg cat-glow" viewBox="0 0 100 100">
+        <ellipse cx="50" cy="75" rx="30" ry="15" fill="#fff"/>
+        <ellipse cx="50" cy="65" rx="25" ry="18" fill="#fff"/>
+        <circle cx="40" cy="55" r="2" fill="#4a3a5c"/>
+        <circle cx="60" cy="55" r="2" fill="#4a3a5c"/>
+        <path d="M 45 62 Q 50 65 55 62" stroke="#ff6fa8" fill="none" stroke-width="1.5"/>
+        <text x="50" y="25" text-anchor="middle" font-size="12" fill="#a78bfa">💤</text>
+        <text x="65" y="20" text-anchor="middle" font-size="8" fill="#c4a7ff">zzz</text>
+      </svg>`,
+      msg: "Довольный котик дремлет... 😴💤"
+    },
+    {
+      svg: `<svg class="cat-svg cat-paw" viewBox="0 0 100 100">
+        <ellipse cx="50" cy="70" rx="25" ry="20" fill="#c9e7ff"/>
+        <circle cx="50" cy="40" r="22" fill="#c9e7ff"/>
+        <polygon points="32,25 35,10 42,22" fill="#c9e7ff"/>
+        <polygon points="68,25 65,10 58,22" fill="#c9e7ff"/>
+        <circle cx="42" cy="38" r="3" fill="#4a3a5c"/>
+        <circle cx="58" cy="38" r="3" fill="#4a3a5c"/>
+        <path d="M 47 48 Q 50 50 53 48" stroke="#7dd3fc" fill="none" stroke-width="2"/>
+        <ellipse cx="28" cy="62" rx="5" ry="8" fill="#c9e7ff"/>
+        <circle cx="28" cy="62" r="2" fill="#ff9ec7"/>
+      </svg>`,
+      msg: "Лапка-приветик! 🐾💙"
+    },
+    {
+      svg: `<svg class="cat-svg cat-bounce" viewBox="0 0 100 100">
+        <ellipse cx="50" cy="70" rx="25" ry="20" fill="#e8d6ff"/>
+        <circle cx="50" cy="40" r="22" fill="#e8d6ff"/>
+        <polygon points="32,25 35,10 42,22" fill="#e8d6ff"/>
+        <polygon points="68,25 65,10 58,22" fill="#e8d6ff"/>
+        <circle cx="42" cy="38" r="4" fill="#ffeb3b"/>
+        <circle cx="58" cy="38" r="4" fill="#ffeb3b"/>
+        <circle cx="42" cy="38" r="1.5" fill="#4a3a5c"/>
+        <circle cx="58" cy="38" r="1.5" fill="#4a3a5c"/>
+        <path d="M 45 48 Q 50 52 55 48" stroke="#a78bfa" fill="none" stroke-width="2"/>
+        <text x="50" y="15" text-anchor="middle" font-size="14">✨</text>
+      </svg>`,
+      msg: "Глазки сияют от радости! ✨💜"
+    },
+    {
+      svg: `<svg class="cat-svg cat-wiggle" viewBox="0 0 100 100">
+        <ellipse cx="50" cy="70" rx="25" ry="20" fill="#fff"/>
+        <ellipse cx="35" cy="65" rx="8" ry="10" fill="#ffc9de"/>
+        <ellipse cx="65" cy="75" rx="8" ry="10" fill="#d6c4ff"/>
+        <circle cx="50" cy="40" r="22" fill="#fff"/>
+        <ellipse cx="40" cy="35" rx="10" ry="8" fill="#ffc9de"/>
+        <polygon points="32,25 35,10 42,22" fill="#fff"/>
+        <polygon points="68,25 65,10 58,22" fill="#d6c4ff"/>
+        <circle cx="42" cy="42" r="3" fill="#4a3a5c"/>
+        <circle cx="58" cy="42" r="3" fill="#4a3a5c"/>
+        <path d="M 45 50 Q 50 54 55 50" stroke="#ff6fa8" fill="none" stroke-width="2"/>
+      </svg>`,
+      msg: "Пятнистый котик в восторге! 🎀"
+    },
+    {
+      svg: `<svg class="cat-svg cat-spin" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="35" fill="#fff5f9" stroke="#ff9ec7" stroke-width="2"/>
+        <ellipse cx="50" cy="55" rx="18" ry="15" fill="#ffc9de"/>
+        <circle cx="50" cy="40" r="15" fill="#ffc9de"/>
+        <polygon points="40,30 42,20 47,28" fill="#ffc9de"/>
+        <polygon points="60,30 58,20 53,28" fill="#ffc9de"/>
+        <circle cx="45" cy="38" r="2" fill="#4a3a5c"/>
+        <circle cx="55" cy="38" r="2" fill="#4a3a5c"/>
+        <path d="M 47 45 Q 50 47 53 45" stroke="#ff6fa8" fill="none" stroke-width="1.5"/>
+      </svg>`,
+      msg: "Котик кружится от счастья! 🌀💕"
+    },
+    {
+      svg: `<svg class="cat-svg cat-float" viewBox="0 0 100 100">
+        <ellipse cx="50" cy="75" rx="28" ry="10" fill="#e8d6ff" opacity="0.5"/>
+        <ellipse cx="50" cy="65" rx="22" ry="18" fill="#d6c4ff"/>
+        <circle cx="50" cy="40" r="20" fill="#d6c4ff"/>
+        <polygon points="34,28 37,13 44,25" fill="#d6c4ff"/>
+        <polygon points="66,28 63,13 56,25" fill="#d6c4ff"/>
+        <path d="M 38 38 Q 41 35 44 38 M 56 38 Q 59 35 62 38" stroke="#4a3a5c" stroke-width="2" fill="none"/>
+        <path d="M 45 48 Q 50 52 55 48" stroke="#a78bfa" fill="none" stroke-width="2"/>
+        <text x="50" y="15" text-anchor="middle" font-size="14">🎈</text>
+      </svg>`,
+      msg: "Котик на шарике летит к тебе! 🎈💜"
+    }
+  ];
+
+  const facts = [
+    "Факт: коты мурлыкают на частоте, которая заживляет кости 🦴✨",
+    "Факт: у котов есть доминирующая лапа, как у людей! 🐾",
+    "Факт: коты спят 70% своей жизни 😸💤",
+    "Факт: нос кота уникален, как отпечаток пальца 👃",
+    "Факт: коты могут поворачивать уши на 180° 👂",
+    "Факт: коты не чувствуют сладкого вкуса 🍬",
+    "Факт: группа котят называется 'kindle' 📖",
+    "Факт: коты видят в темноте в 6 раз лучше людей 🌙",
+    "Факт: у котов 230 костей, а у человека 206 🦴",
+    "Факт: коты могут издавать более 100 звуков 🎵"
+  ];
+
+  function updateProgress() {
+    const done = document.querySelectorAll('.task.done').length;
+    fill.style.width = (done / total * 100) + '%';
+    progressText.textContent = done + ' / ' + total + ' сделано';
+    if (done === total) setTimeout(finishParty, 600);
+  }
+
+  function showCat() {
+    const scene = scenes[Math.floor(Math.random() * scenes.length)];
+    const fact = facts[Math.floor(Math.random() * facts.length)];
+    catContainer.innerHTML = scene.svg;
+    catMsg.innerHTML = scene.msg + '<br><small style="color:#8a6fa8;font-weight:normal;">' + fact + '</small>';
+    overlay.classList.add('show');
+    popup.classList.add('show');
+  }
+
+  function closePopup() {
+    popup.classList.remove('show');
+    overlay.classList.remove('show');
+  }
+
+  function finishParty() {
+    catContainer.innerHTML = `<svg class="cat-svg cat-bounce" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="70" rx="25" ry="20" fill="#ffc9de"/>
+      <circle cx="50" cy="40" r="22" fill="#ffc9de"/>
+      <polygon points="32,25 35,10 42,22" fill="#ffc9de"/>
+      <polygon points="68,25 65,10 58,22" fill="#ffc9de"/>
+      <path d="M 38 38 L 44 38 M 56 38 L 62 38" stroke="#4a3a5c" stroke-width="2"/>
+      <path d="M 45 48 Q 50 55 55 48" stroke="#ff6fa8" fill="none" stroke-width="2"/>
+      <text x="50" y="18" text-anchor="middle" font-size="22">👑</text>
+      <circle cx="38" cy="45" r="3" fill="#ff9ec7" opacity="0.6"/>
+      <circle cx="62" cy="45" r="3" fill="#ff9ec7" opacity="0.6"/>
+    </svg>`;
+    catMsg.innerHTML = 'ТЫ ВСЁ СДЕЛАЛА!<br>КОРОЛЕВА ЧИСТОТЫ 👑✨';
+    overlay.classList.add('show');
+    popup.classList.add('show');
+    const shapes = ['💖', '✨', '🌸', '💫', '💜', '🎀', '🌷', '🦋'];
+    for (let i = 0; i < 100; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.animationDelay = Math.random() * 2 + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 6000);
+    }
+  }
+
+  tasks.forEach(task => {
+    task.addEventListener('click', (e) => {
+      task.classList.toggle('done');
+      task.querySelector('.checkbox').textContent = task.classList.contains('done') ? '✓' : '';
+      if (task.classList.contains('done')) {
+        const rect = task.getBoundingClientRect();
+        sparkles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        setTimeout(showCat, 300);
+      }
+      updateProgress();
+    });
+  });
+
+  overlay.addEventListener('click', closePopup);
+
+  // Секретные штуки — Даша, не читай код 😉
+  let titleClicks = 0;
+  let titleTimer = null;
+  document.getElementById('title').addEventListener('click', () => {
+    titleClicks++;
+    clearTimeout(titleTimer);
+    titleTimer = setTimeout(() => titleClicks = 0, 1500);
+    if (titleClicks >= 3) {
+      titleClicks = 0;
+      const messages = [
+        'Даша, ты лучшая! 💖',
+        'Ты справишься со всем! 🌸',
+        'Горжусь тобой! ✨',
+        'Ты — космос! 🌌💜',
+        'Умничка-умничка! 🐱',
+        'Ты волшебница! 🪄'
+      ];
+      catContainer.innerHTML = `<svg class="cat-svg cat-glow" viewBox="0 0 100 100">
+        <ellipse cx="50" cy="70" rx="25" ry="20" fill="#d6c4ff"/>
+        <circle cx="50" cy="40" r="22" fill="#d6c4ff"/>
+        <polygon points="32,25 35,10 42,22" fill="#d6c4ff"/>
+        <polygon points="68,25 65,10 58,22" fill="#d6c4ff"/>
+        <path d="M 38 38 Q 41 35 44 38 M 56 38 Q 59 35 62 38" stroke="#4a3a5c" stroke-width="2" fill="none"/>
+        <path d="M 45 48 Q 50 54 55 48" stroke="#a78bfa" fill="none" stroke-width="2"/>
+        <text x="50" y="15" text-anchor="middle" font-size="16">💜</text>
+      </svg>`;
+      catMsg.innerHTML = messages[Math.floor(Math.random() * messages.length)];
+      overlay.classList.add('show');
+      popup.classList.add('show');
+    }
+  });
+
+  // Котик в углу — тоже с секретами
+  const friend = document.getElementById('secretFriend');
+  const whisper = document.getElementById('whisper');
+  let friendClicks = 0;
+  const whispers = [
+    'Мяу! Я тут сижу... 🐾',
+    'Ты меня нашла? 😸',
+    'Продолжай, у тебя получается! 💖',
+    'Я верю в тебя! ✨',
+    'Ты самая лучшая! 🌸',
+    'Мур-мур-мур 💜',
+    'А ты любопытная... 😉',
+    'Котик одобряет! 👍'
+  ];
+  friend.addEventListener('click', () => {
+    friendClicks++;
+    whisper.textContent = whispers[Math.floor(Math.random() * whispers.length)];
+    whisper.classList.add('show');
+    setTimeout(() => whisper.classList.remove('show'), 2500);
+    if (friendClicks === 5) {
+      friend.style.fontSize = '60px';
+      friend.textContent = '🦁';
+      setTimeout(() => { friend.style.fontSize = '40px'; friend.textContent = '🐱'; }, 1500);
+    }
+  });
+
+  // Прогресс-бар — тоже живой
+  let barClicks = 0;
+  document.getElementById('progressBar').addEventListener('click', () => {
+    barClicks++;
+    if (barClicks === 3) {
+      barClicks = 0;
+      const fill = document.getElementById('fill');
+      fill.style.background = 'linear-gradient(90deg, #ff6fa8, #a78bfa, #7dd3fc, #ff6fa8)';
+      fill.style.backgroundSize = '200% 100%';
+      fill.style.animation = 'rainbow 2s linear infinite';
+      const style = document.createElement('style');
+      style.textContent = '@keyframes rainbow { to { background-position: 200% 0; } }';
+      document.head.appendChild(style);
+      setTimeout(() => {
+        fill.style.background = '';
+        fill.style.backgroundSize = '';
+        fill.style.animation = '';
+      }, 5000);
+    }
+  });
+
+  // Пасхалка на клавиатуре — набери "котик"
+  let typed = '';
+  document.addEventListener('keydown', (e) => {
+    typed += e.key.toLowerCase();
+    if (typed.length > 10) typed = typed.slice(-10);
+    if (typed.includes('котик') || typed.includes('kjtbr')) {
+      typed = '';
+      catContainer.innerHTML = `<svg class="cat-svg cat-glow" viewBox="0 0 100 100">
+        <ellipse cx="50" cy="70" rx="25" ry="20" fill="#ffc9de"/>
+        <circle cx="50" cy="40" r="22" fill="#ffc9de"/>
+        <polygon points="32,25 35,10 42,22" fill="#ffc9de"/>
+        <polygon points="68,25 65,10 58,22" fill="#ffc9de"/>
+        <circle cx="42" cy="38" r="4" fill="#ff6fa8"/>
+        <circle cx="58" cy="38" r="4" fill="#ff6fa8"/>
+        <path d="M 45 48 Q 50 55 55 48" stroke="#ff6fa8" fill="none" stroke-width="2"/>
+        <text x="50" y="15" text-anchor="middle" font-size="18">🎩✨</text>
+      </svg>`;
+      catMsg.innerHTML = 'Ты нашла волшебное слово! 🎩✨<br><small style="color:#8a6fa8;font-weight:normal;">Магический котик приветствует тебя!</small>';
+      overlay.classList.add('show');
+      popup.classList.add('show');
+    }
+  });
+
+  // Если долго ничего не делать
+  let idleTimer;
+  function resetIdle() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      whisper.textContent = 'Ты тут? Я скучаю... 🥺💜';
+      whisper.classList.add('show');
+      setTimeout(() => whisper.classList.remove('show'), 3000);
+    }, 40000);
+  }
+  ['mousemove', 'click', 'keydown', 'scroll'].forEach(ev => {
+    document.addEventListener(ev, resetIdle);
+  });
+  resetIdle();
+</script>
+
+</body>
+</html>
